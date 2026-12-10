@@ -78,14 +78,46 @@ export function formatChequeDate(date: string): string {
 }
 
 export function mergeChequeSettings(value: unknown): ChequePrintSettings {
-  if (!value || typeof value !== 'object') return DEFAULT_CHEQUE_SETTINGS
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return DEFAULT_CHEQUE_SETTINGS
   const incoming = value as Partial<ChequePrintSettings>
+  const fields = incoming.fields && typeof incoming.fields === 'object' ? incoming.fields : {}
+  const safeNumber = (candidate: unknown, fallback: number, min: number, max: number) =>
+    typeof candidate === 'number' && Number.isFinite(candidate) && candidate >= min && candidate <= max
+      ? candidate
+      : fallback
+  const safeField = (field: ChequeFieldKey): ChequeFieldPosition => {
+    const candidate = fields[field]
+    return {
+      x: safeNumber(candidate?.x, DEFAULT_CHEQUE_SETTINGS.fields[field].x, 0, 320),
+      y: safeNumber(candidate?.y, DEFAULT_CHEQUE_SETTINGS.fields[field].y, 0, 220),
+    }
+  }
+  const allowedFonts: ChequePrintSettings['fontFamily'][] = ['Arial', 'Georgia', 'Times New Roman', 'Courier New']
+  const allowedPrinters = ['Other Printer', 'Microsoft Print to PDF', 'System default printer']
+
   return {
-    ...DEFAULT_CHEQUE_SETTINGS,
-    ...incoming,
+    widthMm: safeNumber(incoming.widthMm, DEFAULT_CHEQUE_SETTINGS.widthMm, 50, 320),
+    heightMm: safeNumber(incoming.heightMm, DEFAULT_CHEQUE_SETTINGS.heightMm, 30, 220),
+    topMarginMm: safeNumber(incoming.topMarginMm, DEFAULT_CHEQUE_SETTINGS.topMarginMm, 0, 100),
+    leftMarginMm: safeNumber(incoming.leftMarginMm, DEFAULT_CHEQUE_SETTINGS.leftMarginMm, 0, 100),
+    fontSizePt: safeNumber(incoming.fontSizePt, DEFAULT_CHEQUE_SETTINGS.fontSizePt, 6, 18),
+    fontFamily: allowedFonts.includes(incoming.fontFamily as ChequePrintSettings['fontFamily'])
+      ? (incoming.fontFamily as ChequePrintSettings['fontFamily'])
+      : DEFAULT_CHEQUE_SETTINGS.fontFamily,
+    printerSelection: allowedPrinters.includes(incoming.printerSelection ?? '')
+      ? (incoming.printerSelection as string)
+      : DEFAULT_CHEQUE_SETTINGS.printerSelection,
+    paperFeed: incoming.paperFeed === 'Automatic Feed' || incoming.paperFeed === 'Manual Feed'
+      ? incoming.paperFeed
+      : DEFAULT_CHEQUE_SETTINGS.paperFeed,
+    orientation: incoming.orientation === 'portrait' || incoming.orientation === 'landscape'
+      ? incoming.orientation
+      : DEFAULT_CHEQUE_SETTINGS.orientation,
     fields: {
-      ...DEFAULT_CHEQUE_SETTINGS.fields,
-      ...(incoming.fields ?? {}),
+      date: safeField('date'),
+      payee: safeField('payee'),
+      words: safeField('words'),
+      figures: safeField('figures'),
     },
   }
 }

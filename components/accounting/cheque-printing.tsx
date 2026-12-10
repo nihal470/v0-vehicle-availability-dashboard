@@ -187,24 +187,19 @@ export function ChequePrinting() {
 
     setBusy(true)
     const supabase = createClient()
-    const voucherNo = `PV-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
-    const { data: savedVoucher, error: saveError } = await supabase
-      .from('cheque_vouchers')
-      .insert({
-        voucher_no: voucherNo,
-        cheque_no: chequeNo.trim(),
-        cheque_date: chequeDate,
-        payee_name: payeeName.trim(),
-        amount: parsedAmount,
-        remarks: remarks.trim() || null,
-      })
-      .select('id')
-      .single()
+    const { data: savedRows, error: saveError } = await supabase.rpc('create_cheque_voucher', {
+      p_cheque_no: chequeNo.trim(),
+      p_cheque_date: chequeDate,
+      p_payee_name: payeeName.trim(),
+      p_amount: parsedAmount,
+      p_remarks: remarks.trim() || null,
+    })
     setBusy(false)
     if (saveError) {
-      setFailure(saveError.code === '23505' ? 'That cheque number or voucher number is already in use.' : saveError.message)
+      setFailure(saveError.code === '23505' ? 'That cheque number is already in use.' : saveError.message)
       return
     }
+    const savedVoucher = savedRows?.[0]
     if (!savedVoucher) {
       setFailure('The voucher could not be saved. Please try again.')
       return
