@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { Dashboard } from '@/components/fleet/dashboard'
 import type { CategoryWithVehicles, FleetStats, Location, VehicleCategory, Vehicle, VehicleBooking } from '@/lib/types'
-import { Truck, Gauge, FileText, Car, Activity, GanttChartSquare, Building2, Wrench } from 'lucide-react'
+import { Truck, Gauge, FileText, Car, Activity, GanttChartSquare, Building2, Wrench, Wallet } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { format } from 'date-fns'
@@ -188,7 +188,12 @@ export default async function FleetPage() {
       <main className="mx-auto max-w-[1800px] px-4 py-6 sm:px-6 lg:py-8">
         <section className="mb-8 flex flex-col justify-between gap-5 rounded-3xl border border-primary/15 bg-background/80 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-end sm:p-8">
           <div><p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">Operations center</p><h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Good to see you, fleet team.</h2><p className="mt-2 max-w-xl text-muted-foreground">Monitor today&apos;s vehicles, bookings, returns, and service alerts from one focused workspace.</p></div>
-          <div className="flex items-center gap-2 rounded-full border bg-muted/40 px-4 py-2 text-sm text-muted-foreground"><span className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_hsl(var(--success)/.15)]" /> Live fleet data</div>
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <div className="flex items-center gap-2 rounded-full border bg-muted/40 px-4 py-2 text-sm text-muted-foreground"><span className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_hsl(var(--success)/.15)]" /> Live fleet data</div>
+            <Button asChild variant="outline" className="rounded-full">
+              <Link href="/accounting"><Wallet data-icon="inline-start" />Accounting</Link>
+            </Button>
+          </div>
         </section>
     <Dashboard
       initialCategories={categories}
