@@ -11,12 +11,14 @@ import {
   ReceiptText,
   CreditCard,
   Home,
+  Printer,
 } from 'lucide-react'
 
 const LINKS = [
   { href: '/accounting', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/outstanding', label: 'Outstanding', icon: Wallet },
   { href: '/payments', label: 'Payments', icon: CreditCard },
+  { href: '/accounting/cheques', label: 'Cheques', icon: Printer },
   { href: '/receipts/new', label: 'Receipts', icon: ReceiptText },
   { href: '/customers', label: 'Customers', icon: Users },
   { href: '/invoices', label: 'Invoices', icon: FileText },
