@@ -176,8 +176,15 @@ export function ChequePrinting() {
     setMessage('')
     setFailure('')
     const parsedAmount = Number(amount)
-    if (!chequeNo.trim() || !payeeName.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setFailure('Enter a cheque number, payee, and a positive amount.')
+    const amountHasValidScale = /^\d+(?:\.\d{1,3})?$/.test(amount)
+    if (
+      !chequeNo.trim() || chequeNo.trim().length > 40 ||
+      !payeeName.trim() || payeeName.trim().length > 160 ||
+      !chequeDate ||
+      !Number.isFinite(parsedAmount) || parsedAmount <= 0 || parsedAmount > 999999999.999 || !amountHasValidScale ||
+      remarks.length > 500
+    ) {
+      setFailure('Check the cheque number, date, payee, amount (up to three decimals), and description lengths.')
       return
     }
     if (!data?.userId) {
@@ -492,7 +499,7 @@ function NumberSetting({
   onChange: (value: number) => void
   inputId?: string
 }) {
-  const resolvedInputId = inputId ?? `setting-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+  const resolvedInputId = inputId ?? `setting-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
   return (
     <div className="space-y-2">
       <Label htmlFor={resolvedInputId} className="text-xs text-muted-foreground">{label}</Label>
