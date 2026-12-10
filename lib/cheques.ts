@@ -80,7 +80,8 @@ export function formatChequeDate(date: string): string {
 export function mergeChequeSettings(value: unknown): ChequePrintSettings {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return DEFAULT_CHEQUE_SETTINGS
   const incoming = value as Partial<ChequePrintSettings>
-  const fields = incoming.fields && typeof incoming.fields === 'object' ? incoming.fields : {}
+  const fields: Partial<Record<ChequeFieldKey, ChequeFieldPosition>> =
+    incoming.fields && typeof incoming.fields === 'object' ? incoming.fields : {}
   const safeNumber = (candidate: unknown, fallback: number, min: number, max: number) =>
     typeof candidate === 'number' && Number.isFinite(candidate) && candidate >= min && candidate <= max
       ? candidate
