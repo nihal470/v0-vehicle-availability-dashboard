@@ -40,7 +40,6 @@ interface InvoiceRecord {
 }
 
 export function SavedInvoicesList() {
-  const supabase = createClient()
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
@@ -49,6 +48,8 @@ export function SavedInvoicesList() {
   const fetchInvoices = async () => {
     setIsLoading(true)
     try {
+      // Created on use, not during render, so prerendering needs no Supabase env vars.
+      const supabase = createClient()
       const { data, error } = await supabase
         .from('invoices')
         .select(
@@ -73,6 +74,7 @@ export function SavedInvoicesList() {
     if (!confirm('Delete this invoice? This cannot be undone.')) return
     setDeletingId(id)
     try {
+      const supabase = createClient()
       const { error } = await supabase.from('invoices').delete().eq('id', id)
       if (error) throw error
       setInvoices((prev) => prev.filter((inv) => inv.id !== id))
